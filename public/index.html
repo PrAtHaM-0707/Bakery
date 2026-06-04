@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gifted Delights Admin Panel - Stock Management</title>
+  <!-- SEO Tags -->
+  <meta name="description" content="Gifted Delights Bakery internal admin panel for real-time stock management, low stock alerts, daily updates and history reports.">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- ================= LOGIN PORTAL ================= -->
+  <div id="login-portal" class="login-overlay">
+    <div class="login-box glass-panel">
+      <div class="logo-container" style="justify-content: center; margin-bottom: 1.5rem;">
+        <div class="logo-icon">
+          <i data-lucide="cake"></i>
+        </div>
+        <div>
+          <span class="logo-text">Gifted Delights</span>
+          <span class="logo-subtitle">Bakery Login</span>
+        </div>
+      </div>
+      
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" class="form-control" placeholder="Enter username" required autocomplete="username">
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem; padding: 0.7rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+          <i data-lucide="log-in"></i> Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" style="display: none;">
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i data-lucide="cake"></i>
+      </div>
+      <div>
+        <span class="logo-text">Gifted Delights</span>
+        <span class="logo-subtitle">Admin Panel</span>
+      </div>
+    </div>
+    
+    <ul class="nav-links">
+      <li>
+        <a class="nav-link active" data-view="dashboard" id="nav-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="inventory" id="nav-inventory">
+          <i data-lucide="package"></i>
+          <span>Stock Inventory</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="daily-update" id="nav-daily-update">
+          <i data-lucide="calendar-range"></i>
+          <span>Daily Update</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="orders" id="nav-orders">
+          <i data-lucide="shopping-bag"></i>
+          <span>Cake Orders</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="production" id="nav-production">
+          <i data-lucide="chef-hat"></i>
+          <span>Daily Production</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="attendance" id="nav-attendance">
+          <i data-lucide="clipboard-check"></i>
+          <span>Staff Attendance</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="finance" id="nav-finance">
+          <i data-lucide="wallet"></i>
+          <span>Finance Hub</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-view="reports" id="nav-reports">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Reports & Logs</span>
+        </a>
+      </li>
+    </ul>
+    
+    <div class="sidebar-footer">
+      <p>&copy; 2026 Gifted Delights</p>
+      <p style="margin-top: 0.25rem; font-size: 0.65rem; opacity: 0.6;">v1.1.0 (Stock & Orders)</p>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main style="display: none;">
+    <header>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle Navigation Menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="page-title">
+          <h1 id="view-title">Dashboard Overview</h1>
+          <p id="view-subtitle">Real-time statistics and stock alerts</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-danger btn-sm" id="btn-logout" style="padding: 0.4rem 0.8rem; display: flex; align-items: center; gap: 0.4rem; height: 36px;">
+          <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+          <span>Logout</span>
+        </button>
+        <div class="user-profile">
+          <div class="user-avatar" id="current-role-avatar">A</div>
+          <div class="user-info">
+            <span class="user-name" id="logged-user-name">Staff Portal</span>
+            <span class="user-role" id="current-role-badge">Super Admin</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <section id="dashboard-view" class="view-section active">
+      <!-- Low Stock Warning Banner (Visible if items are low) -->
+      <div class="alert-banner" id="low-stock-banner" style="display: none;">
+        <div class="alert-banner-icon">
+          <i data-lucide="alert-triangle"></i>
+        </div>
+        <div class="alert-banner-content">
+          <h4>Low Stock Alert Warning!</h4>
+          <p>The following kitchen or packaging inventory items are below their minimum threshold limits:</p>
+          <div class="alert-items-list" id="low-stock-badges">
+            <!-- Badges rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="dashboard-grid">
+        <div class="glass-panel metric-card">
+          <div class="metric-icon primary">
+            <i data-lucide="package-open"></i>
+          </div>
+          <div class="metric-info">
+            <span class="metric-value" id="metric-total-items">0</span>
+            <span class="metric-label">Total Stock Items</span>
+          </div>
+        </div>
+        
+        <div class="glass-panel metric-card">
+          <div class="metric-icon danger">
+            <i data-lucide="alert-circle"></i>
+          </div>
+          <div class="metric-info">
+            <span class="metric-value" id="metric-low-stock-count">0</span>
+            <span class="metric-label">Low Stock Items</span>
+          </div>
+        </div>
+
+        <div class="glass-panel metric-card">
+          <div class="metric-icon success">
+            <i data-lucide="indian-rupee"></i>
+          </div>
+          <div class="metric-info">
+            <span class="metric-value" id="metric-revenue-today">₹0</span>
+            <span class="metric-label">Revenue Today</span>
+          </div>
+        </div>
+
+        <div class="glass-panel metric-card">
+          <div class="metric-icon primary">
+            <i data-lucide="shopping-bag"></i>
+          </div>
+          <div class="metric-info">
+            <span class="metric-value" id="metric-orders-today">0</span>
+            <span class="metric-label">Today's Orders</span>
+          </div>
+        </div>
+
+        <div class="glass-panel metric-card">
+          <div class="metric-icon accent">
+            <i data-lucide="calendar-days"></i>
+          </div>
+          <div class="metric-info">
+            <span class="metric-value" id="metric-orders-tomorrow">0</span>
+            <span class="metric-label">Tomorrow's Orders</span>
+          </div>
+        </div>
+
+        <div class="glass-panel metric-card">
+          <div class="metric-icon warning">
+            <i data-lucide="clock"></i>
+          </div>
+          <div class="metric-info">
+            <span class="metric-value" id="metric-orders-pending">0</span>
+            <span class="metric-label">Pending Orders</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Recent Activity Grid -->
+      <div class="dashboard-details-grid">
+        <div class="glass-panel dashboard-chart-card">
+          <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; margin-bottom:1rem; background:none; -webkit-text-fill-color:white;">Stock Status Breakdown</h3>
+          <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="dashboardChart"></canvas>
+          </div>
+        </div>
+        
+        <div class="glass-panel recent-activity-card">
+          <div class="activity-header">
+            <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; background:none; -webkit-text-fill-color:white;">Recent Activity Log</h3>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="activity-count">0 today</span>
+          </div>
+          <ul class="activity-list" id="dashboard-activity-list">
+            <!-- Rendered by JS -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Upcoming Deliveries Section -->
+      <div class="glass-panel" style="margin-top: 2rem; padding: 1.5rem;" id="upcoming-deliveries-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h3 class="logo-text" style="font-size: 1.2rem; font-family:'Outfit'; background: none; -webkit-text-fill-color: white; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="truck" style="color: var(--primary);"></i> Upcoming Deliveries
+          </h3>
+          <span class="badge" id="upcoming-deliveries-count" style="background: var(--primary-glow); color: var(--primary); padding: 0.25rem 0.6rem; border-radius: var(--radius-sm); font-size: 0.75rem;">0 scheduled</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Time</th>
+                <th>Cake Details</th>
+                <th>Type</th>
+                <th>Delivery Address</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="upcoming-deliveries-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INVENTORY DIRECTORY VIEW ================= -->
+    <section id="inventory-view" class="view-section">
+      <div class="directory-controls">
+        <div class="search-filter-box">
+          <div class="search-input-wrapper">
+            <i data-lucide="search"></i>
+            <input type="text" class="search-input" id="inventory-search" placeholder="Search inventory items...">
+          </div>
+          
+          <select class="filter-select" id="inventory-category-filter">
+            <option value="all">All Categories</option>
+            <option value="Ingredients">Ingredients</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Decorations">Decorations</option>
+            <option value="Tools">Tools</option>
+          </select>
+          
+          <select class="filter-select" id="inventory-status-filter">
+            <option value="all">All Stock Status</option>
+            <option value="low">Low Stock Alert</option>
+            <option value="normal">Normal Stock</option>
+          </select>
+        </div>
+        
+        <button class="btn btn-primary" id="btn-add-item">
+          <i data-lucide="plus"></i> Add New Item
+        </button>
+      </div>
+
+      <!-- Grid of Items -->
+      <div class="inventory-grid" id="inventory-grid-container">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ================= DAILY UPDATE VIEW ================= -->
+    <section id="daily-update-view" class="view-section">
+      <div class="update-controls-bar">
+        <div class="date-picker-wrapper">
+          <label for="daily-update-date">Update Date:</label>
+          <input type="date" class="date-input" id="daily-update-date">
+        </div>
+        
+        <div>
+          <button class="btn btn-secondary" id="btn-load-date">
+            <i data-lucide="refresh-cw"></i> Load Data
+          </button>
+          <button class="btn btn-primary" id="btn-save-daily-update">
+            <i data-lucide="save"></i> Finalize & Save Daily Update
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 35%;">Item Name</th>
+                <th style="width: 15%; text-align: center;">Opening Stock</th>
+                <th style="width: 20%; text-align: center;">Used Today</th>
+                <th style="width: 20%; text-align: center;">Added Today</th>
+                <th style="width: 10%; text-align: center;">Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="daily-update-tbody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REPORTS & HISTORY VIEW ================= -->
+    <section id="reports-view" class="view-section">
+      <!-- Sub-tabs navigation -->
+      <div class="sub-tabs-nav" style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="btn btn-secondary active" id="btn-report-sales" onclick="switchReportTab('sales')">
+          <i data-lucide="trending-up"></i> Sales Report
+        </button>
+        <button class="btn btn-secondary" id="btn-report-stock" onclick="switchReportTab('stock')">
+          <i data-lucide="clipboard-list"></i> Stock & Wastage Report
+        </button>
+        <button class="btn btn-secondary" id="btn-report-orders" onclick="switchReportTab('orders')">
+          <i data-lucide="pie-chart"></i> Order Analytics
+        </button>
+      </div>
+
+      <!-- ================= SALES REPORT TAB ================= -->
+      <div id="tab-report-sales" class="report-tab-panel">
+        <div class="sales-report-summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+          <div class="glass-panel metric-card" style="padding: 1.25rem;">
+            <div class="metric-icon success"><i data-lucide="calendar"></i></div>
+            <div class="metric-info">
+              <span class="metric-value" id="sales-today">₹0</span>
+              <span class="metric-label">Today's Revenue</span>
+            </div>
+          </div>
+          <div class="glass-panel metric-card" style="padding: 1.25rem;">
+            <div class="metric-icon success"><i data-lucide="calendar-days"></i></div>
+            <div class="metric-info">
+              <span class="metric-value" id="sales-weekly">₹0</span>
+              <span class="metric-label">Weekly Revenue (Last 7d)</span>
+            </div>
+          </div>
+          <div class="glass-panel metric-card" style="padding: 1.25rem;">
+            <div class="metric-icon success"><i data-lucide="calendar-range"></i></div>
+            <div class="metric-info">
+              <span class="metric-value" id="sales-monthly">₹0</span>
+              <span class="metric-label">Monthly Revenue (Last 30d)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom: 1.5rem;">
+          <div class="report-filters-bar" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            <div class="filter-group">
+              <label for="sales-start-date">Start Date</label>
+              <input type="date" class="form-control" id="sales-start-date">
+            </div>
+            <div class="filter-group">
+              <label for="sales-end-date">End Date</label>
+              <input type="date" class="form-control" id="sales-end-date">
+            </div>
+            <button class="btn btn-primary" id="btn-filter-sales" style="height: 38px;">
+              <i data-lucide="search"></i> Update Chart
+            </button>
+          </div>
+          <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; margin-bottom:1rem; background:none; -webkit-text-fill-color:white;">Revenue Trend Chart</h3>
+          <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="salesTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- ================= STOCK & WASTAGE REPORT TAB ================= -->
+      <div id="tab-report-stock" class="report-tab-panel" style="display: none;">
+        <div class="stock-reports-layout">
+          <!-- Left side: Log table and existing filters -->
+          <div>
+            <div class="report-filters-bar glass-panel" style="padding: 1.25rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+              <div class="filter-group">
+                <label for="report-start-date">Start Date</label>
+                <input type="date" class="form-control" id="report-start-date">
+              </div>
+              
+              <div class="filter-group">
+                <label for="report-end-date">End Date</label>
+                <input type="date" class="form-control" id="report-end-date">
+              </div>
+              
+              <div class="filter-group">
+                <label for="report-item-filter">Specific Item</label>
+                <select class="filter-select" id="report-item-filter">
+                  <option value="all">All Items</option>
+                  <!-- Filled by JS -->
+                </select>
+              </div>
+              
+              <div class="filter-group">
+                <label for="report-category-filter">Category</label>
+                <select class="filter-select" id="report-category-filter">
+                  <option value="all">All Categories</option>
+                  <option value="Ingredients">Ingredients</option>
+                  <option value="Packaging">Packaging</option>
+                  <option value="Decorations">Decorations</option>
+                  <option value="Tools">Tools</option>
+                </select>
+              </div>
+              
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-primary" id="btn-generate-report" style="height: 38px;">
+                  <i data-lucide="search"></i> Filter
+                </button>
+                <button class="btn btn-secondary" id="btn-export-csv" style="height: 38px;" title="Export CSV">
+                  <i data-lucide="download"></i> Export
+                </button>
+              </div>
+            </div>
+
+            <!-- Toggle between Daily Update logs vs Stock Wastage logs -->
+            <div class="sub-tab-toggle" style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+              <button class="btn btn-sm btn-secondary active" id="btn-show-stock-logs" onclick="switchStockSubTab('logs')">Daily Updates</button>
+              <button class="btn btn-sm btn-secondary" id="btn-show-wastage-logs" onclick="switchStockSubTab('wastage')">Wastage Logs</button>
+            </div>
+
+            <div id="stock-logs-table-wrapper" class="glass-panel" style="padding: 0; overflow: hidden;">
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Item Name</th>
+                      <th>Category</th>
+                      <th style="text-align: right;">Prev</th>
+                      <th style="text-align: right;">Used</th>
+                      <th style="text-align: right;">Added</th>
+                      <th style="text-align: right;">Remaining</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-tbody">
+                    <!-- Dynamically populated reports -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="wastage-logs-table-wrapper" class="glass-panel" style="padding: 0; overflow: hidden; display: none;">
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Item Name</th>
+                      <th style="text-align: right;">Quantity</th>
+                      <th>Unit</th>
+                      <th>Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wastage-tbody">
+                    <!-- Dynamically populated wastage -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: Log Wastage Form -->
+          <div class="glass-panel">
+            <h3 class="logo-text" style="font-size: 1.15rem; font-family:'Outfit'; margin-bottom: 1.25rem; background:none; -webkit-text-fill-color:white;">Log Stock Wastage</h3>
+            <form id="wastage-form">
+              <div class="form-group">
+                <label for="wastage-date">Wastage Date *</label>
+                <input type="date" class="form-control" id="wastage-date" required>
+              </div>
+              <div class="form-group">
+                <label for="wastage-item-select">Stock Item *</label>
+                <select class="form-control" id="wastage-item-select" required>
+                  <option value="">Select Item...</option>
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="wastage-quantity">Quantity *</label>
+                <input type="number" class="form-control" id="wastage-quantity" required min="0.001" step="any" placeholder="e.g. 1.5">
+              </div>
+              <div class="form-group">
+                <label for="wastage-reason">Reason *</label>
+                <select class="form-control" id="wastage-reason" required>
+                  <option value="">Select Reason...</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Damaged / Spilled">Damaged / Spilled</option>
+                  <option value="Spoiled / Mold">Spoiled / Mold</option>
+                  <option value="Incorrect Preparation">Incorrect Preparation</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group" id="wastage-custom-reason-group" style="display: none;">
+                <label for="wastage-custom-reason">Specify Reason *</label>
+                <input type="text" class="form-control" id="wastage-custom-reason" placeholder="Explain reason...">
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                <i data-lucide="trash-2"></i> Log Wastage
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Charts for Report view -->
+        <div class="report-charts-grid">
+          <div class="glass-panel" style="min-height: 280px;">
+            <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; margin-bottom:1rem; background:none; -webkit-text-fill-color:white;">Daily Consumption Trends</h3>
+            <div style="position: relative; height: 220px; width: 100%;">
+              <canvas id="consumptionChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="glass-panel" style="min-height: 280px;">
+            <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; margin-bottom:1rem; background:none; -webkit-text-fill-color:white;">Daily Additions (Replenishment)</h3>
+            <div style="position: relative; height: 220px; width: 100%;">
+              <canvas id="additionsChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ORDER ANALYTICS TAB ================= -->
+      <div id="tab-report-orders" class="report-tab-panel" style="display: none;">
+        <div class="glass-panel" style="margin-bottom: 1.5rem;">
+          <h3 class="logo-text" style="font-size: 1.15rem; font-family:'Outfit'; margin-bottom: 1.25rem; background:none; -webkit-text-fill-color:white;">Order Status Distribution</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="orderStatusChart"></canvas>
+            </div>
+            <div class="glass-panel" style="padding: 1.25rem; background: rgba(255,255,255,0.02);">
+              <h4 style="font-family: 'Outfit'; margin-bottom: 1rem; color: #fff;">Status Legend & Counts</h4>
+              <ul style="list-style: none; padding: 0; display: grid; gap: 0.75rem;" id="order-status-counts-list">
+                <!-- Rendered dynamically by JS -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAFF ATTENDANCE VIEW ================= -->
+    <section id="attendance-view" class="view-section">
+      <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1.5rem;">
+        <button class="btn btn-secondary btn-sm" id="btn-manage-staff">
+          <i data-lucide="user-cog"></i> Manage Staff Directory
+        </button>
+      </div>
+
+      <div class="attendance-layout">
+        <!-- Left side: Mark Attendance Form -->
+        <div class="glass-panel">
+          <h3 class="logo-text" style="font-size: 1.15rem; font-family:'Outfit'; margin-bottom: 1.25rem; background:none; -webkit-text-fill-color:white;">Mark Attendance</h3>
+          <form id="attendance-log-form">
+            <div class="form-group">
+              <label for="attendance-log-date">Date *</label>
+              <input type="date" class="form-control" id="attendance-log-date" required>
+            </div>
+            <div class="form-group">
+              <label for="attendance-employee-select">Employee *</label>
+              <select class="form-control" id="attendance-employee-select" required>
+                <option value="">Select Employee...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="attendance-status">Status *</label>
+              <select class="form-control" id="attendance-status" required>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Late">Late</option>
+              </select>
+            </div>
+            
+            <!-- Clock Times -->
+            <div id="attendance-times-group">
+              <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top:0.75rem;">
+                <div class="form-group">
+                  <label for="attendance-clock-in">Clock In Time *</label>
+                  <input type="time" class="form-control" id="attendance-clock-in" value="09:00">
+                </div>
+                <div class="form-group">
+                  <label for="attendance-clock-out">Clock Out Time *</label>
+                  <input type="time" class="form-control" id="attendance-clock-out" value="17:00">
+                </div>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">
+                Note: Clock-in after 09:05 AM is automatically flagged as "Late".
+              </p>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+              <i data-lucide="check-square"></i> Save Attendance Log
+            </button>
+          </form>
+        </div>
+
+        <!-- Right side: Daily Summary & Logs -->
+        <div>
+          <!-- Mini-Dashboard Grid -->
+          <div class="attendance-summary-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="glass-panel metric-card" style="padding: 1rem; flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+              <span class="metric-value" id="att-summary-present" style="font-size: 1.5rem;">0</span>
+              <span class="metric-label" style="font-size: 0.75rem;">Present</span>
+            </div>
+            <div class="glass-panel metric-card" style="padding: 1rem; flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+              <span class="metric-value" id="att-summary-late" style="font-size: 1.5rem; color: var(--accent);">0</span>
+              <span class="metric-label" style="font-size: 0.75rem;">Late</span>
+            </div>
+            <div class="glass-panel metric-card" style="padding: 1rem; flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+              <span class="metric-value" id="att-summary-absent" style="font-size: 1.5rem; color: var(--danger);">0</span>
+              <span class="metric-label" style="font-size: 0.75rem;">Absent</span>
+            </div>
+            <div class="glass-panel metric-card" style="padding: 1rem; flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+              <span class="metric-value" id="att-summary-hours" style="font-size: 1.5rem; color: var(--success);">0h</span>
+              <span class="metric-label" style="font-size: 0.75rem;">Hours Worked</span>
+            </div>
+          </div>
+
+          <!-- View Date Selector for Summary -->
+          <div class="report-filters-bar glass-panel" style="padding: 0.75rem 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div class="filter-group" style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+              <label for="attendance-view-date" style="margin: 0; white-space: nowrap;">Registry Date:</label>
+              <input type="date" class="form-control" id="attendance-view-date" style="width: 160px; padding: 0.4rem;">
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-load-attendance">
+              <i data-lucide="refresh-cw"></i> Refresh Table
+            </button>
+          </div>
+
+          <!-- Registry Log Table -->
+          <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee Name</th>
+                    <th>Role</th>
+                    <th style="text-align: center;">Status</th>
+                    <th style="text-align: center;">Clock In</th>
+                    <th style="text-align: center;">Clock Out</th>
+                    <th style="text-align: right;">Hours</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-tbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="finance-view" class="view-section">
+      <!-- Advanced Financial Summary Grid -->
+      <div class="finance-report-summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon success"><i data-lucide="indian-rupee"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-revenue">₹0</span>
+            <span class="metric-label">Actual Collected Revenue</span>
+          </div>
+        </div>
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon warning"><i data-lucide="calendar"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-projected-revenue">₹0</span>
+            <span class="metric-label">Projected Sales Revenue</span>
+          </div>
+        </div>
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon danger"><i data-lucide="alert-circle"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-receivables">₹0</span>
+            <span class="metric-label">Outstanding Receivables</span>
+          </div>
+        </div>
+        <div class="glass-panel metric-card" style="padding: 1.25rem;" id="finance-actual-profit-card">
+          <div class="metric-icon success" id="finance-actual-profit-icon"><i data-lucide="trending-up"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-actual-profit">₹0</span>
+            <span class="metric-label" id="finance-actual-profit-label">Actual Net Profit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="finance-report-summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon success" style="background: rgba(16, 185, 129, 0.1); color: #10b981;"><i data-lucide="banknote"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-cash-collections">₹0</span>
+            <span class="metric-label">Cash Collections</span>
+          </div>
+        </div>
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon success" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;"><i data-lucide="credit-card"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-online-collections">₹0</span>
+            <span class="metric-label">Online Collections</span>
+          </div>
+        </div>
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon danger"><i data-lucide="shopping-cart"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-purchases">₹0</span>
+            <span class="metric-label">Stock Purchases</span>
+          </div>
+        </div>
+        <div class="glass-panel metric-card" style="padding: 1.25rem;">
+          <div class="metric-icon danger"><i data-lucide="trash-2"></i></div>
+          <div class="metric-info">
+            <span class="metric-value" id="finance-wastage">₹0</span>
+            <span class="metric-label">Wastage Costs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Analytics Visualization Charts -->
+      <div class="finance-charts-layout">
+        <div class="glass-panel">
+          <div class="report-filters-bar" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            <div class="filter-group">
+              <label for="finance-start-date">Start Date</label>
+              <input type="date" class="form-control" id="finance-start-date">
+            </div>
+            <div class="filter-group">
+              <label for="finance-end-date">End Date</label>
+              <input type="date" class="form-control" id="finance-end-date">
+            </div>
+            <button class="btn btn-primary" id="btn-filter-finance" style="height: 38px;">
+              <i data-lucide="search"></i> Update Report
+            </button>
+          </div>
+          <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; margin-bottom:1rem; background:none; -webkit-text-fill-color:white;">Collections & Expenses Trend</h3>
+          <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="financeComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 class="logo-text" style="font-size: 1.1rem; font-family:'Outfit'; margin-bottom:1rem; background:none; -webkit-text-fill-color:white;">Payment Mode Share</h3>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1.5rem;">Cash vs Online share of actual collected revenue</p>
+          </div>
+          <div style="position: relative; height: 200px; width: 100%;">
+            <canvas id="paymentShareChart"></canvas>
+          </div>
+          <div style="margin-top: 1.5rem; display: flex; justify-content: space-around; font-size: 0.85rem; color: #fff;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background-color: #10b981;"></span>
+              <span>Cash</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background-color: #3b82f6;"></span>
+              <span>Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAKE ORDERS VIEW ================= -->
+    <section id="orders-view" class="view-section">
+      <div class="directory-controls">
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-secondary active" id="btn-view-calendar" onclick="switchOrderSubView('calendar')">
+            <i data-lucide="calendar"></i> Calendar View
+          </button>
+          <button class="btn btn-secondary" id="btn-view-daily" onclick="switchOrderSubView('daily')">
+            <i data-lucide="list"></i> Daily List
+          </button>
+          <button class="btn btn-secondary" id="btn-view-weekly" onclick="switchOrderSubView('weekly')">
+            <i data-lucide="calendar-days"></i> Weekly View
+          </button>
+        </div>
+
+        <div id="calendar-month-nav" style="display: flex; align-items: center; gap: 1rem;">
+          <button class="btn btn-secondary btn-icon-only" id="btn-prev-month" aria-label="Previous Month">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <h2 id="calendar-month-title" style="font-family: 'Outfit'; font-size: 1.15rem; width: 140px; text-align: center; color: #fff;">May 2026</h2>
+          <button class="btn btn-secondary btn-icon-only" id="btn-next-month" aria-label="Next Month">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+
+        <div id="order-date-indicator" style="display: none; align-items: center; gap: 0.75rem; background: var(--bg-card); padding: 0.45rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <i data-lucide="calendar-clock" style="color: var(--primary); width: 16px; height: 16px;"></i>
+          <span id="selected-order-date-text" style="font-weight: 600; font-size:0.9rem;">28 May 2026</span>
+          <input type="date" id="order-date-picker-hidden" style="display: none;">
+          <button class="btn btn-secondary btn-sm" id="btn-change-order-date" style="padding: 0.25rem 0.5rem; font-size:0.75rem;"><i data-lucide="edit-2" style="width: 12px; height: 12px;"></i> Change</button>
+        </div>
+
+        <button class="btn btn-primary" id="btn-book-cake">
+          <i data-lucide="plus"></i> Book a Cake
+        </button>
+      </div>
+
+      <!-- Calendar Sub-view Grid -->
+      <div id="sub-view-calendar" class="order-sub-view-panel">
+        <div class="glass-panel" style="padding: 1.5rem;">
+          <div class="calendar-grid-header">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div class="calendar-grid-days" id="calendar-days-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily List Sub-view -->
+      <div id="sub-view-daily" class="order-sub-view-panel" style="display: none;">
+        <div id="daily-orders-cards-container" class="orders-cards-grid">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Weekly Sub-view -->
+      <div id="sub-view-weekly" class="order-sub-view-panel" style="display: none;">
+        <div id="weekly-orders-container" class="weekly-timeline-grid">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DAILY PRODUCTION VIEW ================= -->
+    <section id="production-view" class="view-section">
+      <div class="update-controls-bar">
+        <div class="date-picker-wrapper">
+          <label for="production-dashboard-date">Production Date:</label>
+          <input type="date" class="date-input" id="production-dashboard-date">
+        </div>
+        
+        <div>
+          <button class="btn btn-secondary" onclick="window.print()">
+            <i data-lucide="printer"></i> Print Production Sheet
+          </button>
+        </div>
+      </div>
+
+      <div class="production-dashboard-layout">
+        <!-- Aggregated Flavours Summary -->
+        <div class="glass-panel" style="margin-bottom: 2rem;">
+          <h2 class="logo-text" style="font-family:'Outfit'; font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; background:none; -webkit-text-fill-color:white;">
+            <i data-lucide="utensils" style="color: var(--accent);"></i> Aggregated Kitchen Summary
+          </h2>
+          <div class="production-summary-grid" id="production-summary-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Detail recipe order checklist -->
+        <div class="glass-panel">
+          <h2 class="logo-text" style="font-family:'Outfit'; font-size: 1.25rem; margin-bottom: 1.25rem; background:none; -webkit-text-fill-color:white;">
+            Detailed Production Order Checklist
+          </h2>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 8%;">Time</th>
+                  <th style="width: 22%;">Cake Description</th>
+                  <th style="width: 15%;">Specifications</th>
+                  <th style="width: 20%;">Written Name & Instructions</th>
+                  <th style="text-align: center; width: 7%;">Sponge</th>
+                  <th style="text-align: center; width: 7%;">Cream</th>
+                  <th style="text-align: center; width: 7%;">Deco</th>
+                  <th style="text-align: center; width: 7%;">Pack</th>
+                  <th style="text-align: center; width: 7%;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="production-checklist-tbody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ADD / EDIT ITEM MODAL ================= -->
+  <div class="modal-overlay" id="item-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Add New Stock Item</h3>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close Modal">&times;</button>
+      </div>
+      
+      <form id="item-form" enctype="multipart/form-data">
+        <input type="hidden" id="item-id" name="itemId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="item-name-input">Item Name *</label>
+            <input type="text" class="form-control" id="item-name-input" name="name" required placeholder="e.g. Fresh Cream, Chocolate Ganache">
+          </div>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="item-category-input">Category *</label>
+              <select class="form-control" id="item-category-input" name="category" required>
+                <option value="Ingredients">Ingredients</option>
+                <option value="Packaging">Packaging</option>
+                <option value="Decorations">Decorations</option>
+                <option value="Tools">Tools</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="item-unit-input">Unit Type *</label>
+              <input type="text" class="form-control" id="item-unit-input" name="unitType" required placeholder="e.g. kg, litre, pieces, packets">
+            </div>
+          </div>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="item-min-input">Min Stock Limit *</label>
+              <input type="number" class="form-control" id="item-min-input" name="minStockLimit" required min="0" step="any" placeholder="e.g. 5">
+            </div>
+            
+            <div class="form-group">
+              <label for="item-current-input">Current Stock *</label>
+              <input type="number" class="form-control" id="item-current-input" name="currentStock" required min="0" step="any" placeholder="e.g. 20">
+            </div>
+          </div>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="item-cost-input">Cost Price (₹) *</label>
+              <input type="number" class="form-control" id="item-cost-input" name="costPrice" required min="0" step="any" placeholder="e.g. 150" value="0">
+            </div>
+            
+            <div class="form-group">
+              <label for="item-supplier-input">Supplier Name</label>
+              <input type="text" class="form-control" id="item-supplier-input" name="supplierName" placeholder="e.g. Dairy Fresh Co. (optional)">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Item Image</label>
+            <div class="file-upload-wrapper">
+              <input type="file" class="file-upload-input" id="item-image-input" name="image" accept="image/*">
+              <div class="file-upload-info" id="file-upload-info">
+                <i data-lucide="upload-cloud"></i>
+                <p>Drag and drop or <strong>click to upload</strong></p>
+                <p style="font-size: 0.7rem; margin-top:0.25rem;">PNG, JPG, WEBP (Max 2MB)</p>
+              </div>
+            </div>
+            <div class="image-preview-container" id="image-preview-container">
+              <img src="" alt="Preview" class="image-preview" id="image-preview">
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-modal">Save Stock Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= BOOK / EDIT CAKE ORDER MODAL ================= -->
+  <div class="modal-overlay" id="order-modal">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 id="order-modal-title">Book New Cake Order</h3>
+        <button class="modal-close" id="order-modal-close-btn" aria-label="Close Order Modal">&times;</button>
+      </div>
+      
+      <form id="order-form" enctype="multipart/form-data">
+        <input type="hidden" id="order-id" name="orderId">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="order-customer-input">Customer Name *</label>
+              <input type="text" class="form-control" id="order-customer-input" name="customerName" required placeholder="e.g. John Doe">
+            </div>
+            
+            <div class="form-group">
+              <label for="order-mobile-input">Mobile Number *</label>
+              <input type="tel" class="form-control" id="order-mobile-input" name="mobileNumber" required placeholder="e.g. 9876543210">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="order-date-input">Delivery/Pickup Date *</label>
+              <input type="date" class="form-control" id="order-date-input" name="deliveryDate" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="order-time-input">Delivery/Pickup Time *</label>
+              <input type="time" class="form-control" id="order-time-input" name="deliveryTime" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="order-kg-input">Cake Weight (KG) *</label>
+              <input type="number" class="form-control" id="order-kg-input" name="cakeKg" required min="0.1" step="any" placeholder="e.g. 1.5">
+            </div>
+            
+            <div class="form-group">
+              <label for="order-type-input">Cake Type *</label>
+              <select class="form-control" id="order-type-input" name="cakeType" required>
+                <option value="Regular">Regular</option>
+                <option value="Eggless">Eggless</option>
+                <option value="Sugar-Free">Sugar-Free</option>
+                <option value="Vegan">Vegan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="order-flavour-input">Cake Flavour *</label>
+              <input type="text" class="form-control" id="order-flavour-input" name="cakeFlavour" required placeholder="e.g. Chocolate Truffle, Red Velvet" list="order-flavours-suggest">
+              <datalist id="order-flavours-suggest">
+                <option value="Chocolate Truffle">
+                <option value="Red Velvet">
+                <option value="Butterscotch">
+                <option value="Pineapple">
+                <option value="Black Forest">
+                <option value="Fruit Cake">
+                <option value="Chocolate Ganache">
+                <option value="Vanilla">
+                <option value="Strawberry">
+                <option value="Mango Delight">
+              </datalist>
+            </div>
+            
+            <div class="form-group">
+              <label for="order-nameoncake-input">Name to be Written on Cake</label>
+              <input type="text" class="form-control" id="order-nameoncake-input" name="nameOnCake" placeholder="e.g. Happy Birthday Sam">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="order-deliverytype-input">Delivery Method *</label>
+              <select class="form-control" id="order-deliverytype-input" name="deliveryType" required>
+                <option value="Pickup">Store Pickup</option>
+                <option value="Delivery">Home Delivery</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="order-price-input">Order Price (₹) *</label>
+              <input type="number" class="form-control" id="order-price-input" name="price" required min="0" step="any" placeholder="e.g. 1500" value="0">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="order-advance-input">Advance Paid (₹) *</label>
+              <input type="number" class="form-control" id="order-advance-input" name="advancePaid" required min="0" step="any" value="0">
+            </div>
+            <div class="form-group">
+              <label for="order-paymentmode-input">Advance Payment Mode *</label>
+              <select class="form-control" id="order-paymentmode-input" name="paymentMode" required>
+                <option value="Cash">Cash</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" id="order-balance-grid" style="display: none;">
+            <div class="form-group">
+              <label for="order-balancepaid-input">Is Balance Paid?</label>
+              <select class="form-control" id="order-balancepaid-input" name="isBalancePaid">
+                <option value="false">No (Unpaid)</option>
+                <option value="true">Yes (Paid)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="order-balancemode-input">Balance Payment Mode</label>
+              <select class="form-control" id="order-balancemode-input" name="balancePaymentMode">
+                <option value="Pending">Pending</option>
+                <option value="Cash">Cash</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" id="order-status-grid" style="display: none;">
+            <div class="form-group" id="order-status-group" style="width: 100%;">
+              <label for="order-status-input">Order Status</label>
+              <select class="form-control" id="order-status-input" name="status">
+                <option value="Pending">Pending</option>
+                <option value="In Production">In Production</option>
+                <option value="Ready">Ready</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group full-width" id="order-address-group" style="display: none;">
+            <label for="order-address-input">Delivery Address *</label>
+            <textarea class="form-control" id="order-address-input" name="deliveryAddress" rows="2" placeholder="Enter complete address for delivery..."></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="order-special-input">Special Instructions</label>
+            <textarea class="form-control" id="order-special-input" name="specialInstructions" rows="2" placeholder="e.g. Write in pink cream, place candles..."></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="order-custom-input">Custom Design Notes</label>
+            <textarea class="form-control" id="order-custom-input" name="customDesignNotes" rows="2" placeholder="e.g. Two tier cake design description..."></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Reference Photo</label>
+            <div class="file-upload-wrapper">
+              <input type="file" class="file-upload-input" id="order-photo-input" name="photo" accept="image/*">
+              <div class="file-upload-info" id="order-photo-info">
+                <i data-lucide="upload-cloud"></i>
+                <p>Drag and drop or <strong>click to upload reference image</strong></p>
+              </div>
+            </div>
+            <div class="image-preview-container" id="order-photo-preview-container">
+              <img src="" alt="Reference Preview" class="image-preview" id="order-photo-preview">
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="order-btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="order-btn-submit-modal">Save Cake Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MANAGE STAFF DIRECTORY MODAL ================= -->
+  <div class="modal-overlay" id="staff-modal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3>Manage Staff Directory</h3>
+        <button class="modal-close" id="staff-modal-close-btn" aria-label="Close Staff Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Reset Staff Password Form (Hidden by default) -->
+        <div id="reset-password-container" style="display: none; margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <h4 style="font-family:'Outfit'; margin-bottom:0.75rem; color:#fff; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="key" style="color: var(--accent); width: 16px; height: 16px;"></i> Reset Password for <span id="reset-password-staff-name" style="color: var(--accent);">Staff</span></h4>
+          <form id="reset-password-form">
+            <input type="hidden" id="reset-password-staff-id">
+            <div class="form-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; align-items: flex-end;">
+              <div class="form-group" style="margin:0;">
+                <label for="reset-password-new">New Password *</label>
+                <input type="password" class="form-control" id="reset-password-new" required placeholder="Min 6 characters">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm" style="flex: 1; padding: 0.6rem; height: 38px;"><i data-lucide="check"></i> Save</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-reset" style="padding: 0.6rem; height: 38px;"><i data-lucide="x"></i></button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Add Staff Form -->
+        <form id="add-staff-form" style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color);">
+          <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+            <div class="form-group" style="margin:0;">
+              <label for="new-staff-name">Staff Name *</label>
+              <input type="text" class="form-control" id="new-staff-name" required placeholder="e.g. Chef Alex">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="new-staff-role">Role *</label>
+              <select class="form-control" id="new-staff-role" required>
+                <option value="Admin">Admin</option>
+                <option value="Kitchen">Kitchen</option>
+                <option value="Order Desk">Order Desk</option>
+                <option value="Delivery">Delivery</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+            <div class="form-group" style="margin:0;">
+              <label for="new-staff-username">Username *</label>
+              <input type="text" class="form-control" id="new-staff-username" required placeholder="e.g. alex123">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="new-staff-password">Password *</label>
+              <input type="password" class="form-control" id="new-staff-password" required placeholder="e.g. password123">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 0.5rem; width: 100%;">
+            <i data-lucide="plus-circle"></i> Add Staff Member
+          </button>
+        </form>
+
+        <!-- Staff List Table -->
+        <h4 style="font-family:'Outfit'; margin-bottom:0.75rem; color:#fff;">Active Staff List</h4>
+        <div style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+          <table style="margin: 0; width: 100%;">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th style="width: 30%; text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="staff-directory-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collect Balance Modal -->
+  <div class="modal-overlay" id="collect-balance-modal">
+    <div class="modal-content glass-panel" style="max-width: 400px; padding: 2rem;">
+      <div class="modal-header">
+        <h3 style="color:#fff; font-family:'Outfit';">Collect Remaining Balance</h3>
+        <button class="modal-close" id="collect-balance-close-btn" aria-label="Close Modal">&times;</button>
+      </div>
+      <form id="collect-balance-form">
+        <input type="hidden" id="collect-balance-order-id">
+        <div style="margin: 1.25rem 0; display: flex; flex-direction: column; gap: 0.35rem;">
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+            Order Total: <span style="font-weight:700; color:#fff;" id="collect-total-amount">₹0</span>
+          </p>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+            Advance Paid: <span style="font-weight:700; color:#fff;" id="collect-advance-amount">₹0</span>
+          </p>
+          <p style="color: var(--text-muted); font-size: 1.05rem; margin: 0; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.5rem; display: flex; justify-content: space-between;">
+            <span>Remaining to Collect:</span>
+            <span style="font-weight: 800; color: #34d399;" id="collect-remaining-amount">₹0</span>
+          </p>
+        </div>
+        <div class="form-group">
+          <label for="collect-payment-mode" style="color: #fff; font-weight:600;">Balance Payment Mode *</label>
+          <select class="form-control" id="collect-payment-mode" required>
+            <option value="Cash">Cash</option>
+            <option value="Online">Online</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+          <i data-lucide="check-circle"></i> Confirm Balance Collected
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <!-- ChartJS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Modular Frontend Scripts -->
+  <script src="/js/app.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/inventory.js"></script>
+  <script src="/js/daily-update.js"></script>
+  <script src="/js/orders.js"></script>
+  <script src="/js/production.js"></script>
+  <script src="/js/attendance.js"></script>
+  <script src="/js/finance.js"></script>
+  <script src="/js/reports.js"></script>
+</body>
+</html>
