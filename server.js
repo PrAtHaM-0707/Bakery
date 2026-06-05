@@ -24,8 +24,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static assets from public folder
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve uploads from the public/uploads directory
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+
+// Serve Vite frontend production build static assets
+app.use(express.static(path.join(__dirname, 'frontend/dist')));
 
 // API Routes
 app.use('/api/stock', stockRoutes);
@@ -38,7 +41,7 @@ app.use('/api/finance', financeRoutes);
 
 // Catch-all route to serve the SPA
 app.get(/.*/, (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'frontend/dist', 'index.html'));
 });
 
 const PORT = process.env.PORT || 5000;
